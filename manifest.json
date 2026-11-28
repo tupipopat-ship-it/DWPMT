@@ -1,0 +1,18 @@
+{
+  "name": "DWPMT",
+  "short_name": "DWPMT",
+  "description": "Real-time typing speed test and challenge in Words Per Minute (WPM) with voice narration and visual keyboard.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0e17",
+  "theme_color": "#00f2fe",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "app_icon.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

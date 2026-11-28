@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DWPMT - Real-Time WPM Master</title>
+  <link rel="icon" type="image/x-icon" href="app_icon.ico">
+  <link rel="icon" type="image/png" href="app_icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Outfit:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="background-effects">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <div class="logo-text">
+          <h1>DWPMT</h1>
+          <span class="tagline">REAL-TIME WORDS PER MINUTE (WPM)</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="mode-selector" id="modeSelector">
+          <button class="mode-btn active" data-mode="burst" title="Type word as fast as possible to measure single-word burst WPM">Word Burst</button>
+          <button class="mode-btn" data-mode="sprint30" title="30-second continuous typing sprint">30s Sprint</button>
+          <button class="mode-btn" data-mode="sprint60" title="60-second continuous typing sprint">60s Sprint</button>
+          <button class="mode-btn" data-mode="endless" title="Endless continuous practice">Endless</button>
+        </div>
+
+        <div class="audio-control">
+          <button id="voiceToggleBtn" class="icon-btn" title="Toggle voice narration (Spell [word])">
+            <span id="voiceIcon">🗣️</span>
+            <span id="voiceLabel">Voice: ON</span>
+          </button>
+          <button id="voiceSpeedBtn" class="icon-btn" title="Cycle voice speed (Fast, Turbo, Normal)">
+            <span>⚡</span>
+            <span id="voiceSpeedLabel">1.25x Fast</span>
+          </button>
+          <button id="soundToggleBtn" class="icon-btn" title="Toggle mechanical sound effects">
+            <span id="soundIcon">🔊</span>
+            <span id="soundLabel">Cherry MX Blue</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Live Stats Bar -->
+    <section class="stats-dashboard">
+      <div class="stat-card hero-wps">
+        <div class="stat-header">
+          <span class="stat-title">CURRENT WORD WPM</span>
+          <span class="badge live-badge">LIVE</span>
+        </div>
+        <div class="stat-value-container">
+          <span class="stat-value" id="currentWordWpm">0</span>
+          <span class="stat-unit">WPM</span>
+        </div>
+        <div class="stat-subtext" id="wpmSubtext">Words Per Minute</div>
+        <div class="wps-speedometer">
+          <div class="speed-bar" id="speedBar"></div>
+        </div>
+      </div>
+
+      <div class="stat-card animal-card" id="animalCard">
+        <div class="stat-header">
+          <span class="stat-title">SPEED ANIMAL</span>
+          <span class="badge animal-badge" id="animalTierBadge">WAITING</span>
+        </div>
+        <div class="stat-value-container animal-box">
+          <span class="animal-emoji" id="animalEmoji">⚡</span>
+          <span class="stat-value animal-title" id="animalName">Ready</span>
+        </div>
+        <div class="stat-subtext" id="animalQuote">Type to reveal your animal!</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">LAST WORD SPEED</div>
+        <div class="stat-value-container">
+          <span class="stat-value secondary" id="lastWordWpm">0</span>
+          <span class="stat-unit">WPM</span>
+        </div>
+        <div class="stat-subtext" id="lastWordTime">0 ms / word</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">SESSION AVG SPEED</div>
+        <div class="stat-value-container">
+          <span class="stat-value secondary" id="avgWpm">0</span>
+          <span class="stat-unit">WPM</span>
+        </div>
+        <div class="stat-subtext" id="avgWpsDisplay">= 0.00 WPS</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">PEAK RECORD WPM</div>
+        <div class="stat-value-container">
+          <span class="stat-value highlight" id="bestWpm">0</span>
+          <span class="stat-unit">WPM</span>
+        </div>
+        <div class="stat-subtext" id="bestWordName">None yet</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">STREAK & ACCURACY</div>
+        <div class="stat-value-container">
+          <span class="stat-value streak-val" id="streakCounter">0</span>
+          <span class="stat-unit">🔥</span>
+        </div>
+        <div class="stat-subtext" id="accuracyDisplay">100% Accuracy</div>
+      </div>
+    </section>
+
+    <!-- Word Challenge Area -->
+    <main class="challenge-arena">
+      <!-- Category & Difficulty Bar -->
+      <div class="arena-toolbar">
+        <div class="category-pills">
+          <button class="pill active" data-category="common">Common Words</button>
+          <button class="pill" data-category="medium">Standard</button>
+          <button class="pill" data-category="advanced">Advanced</button>
+          <button class="pill" data-category="tech">Coding & Tech</button>
+          <button class="pill" data-category="custom">Custom Words</button>
+        </div>
+
+        <div class="timer-display" id="timerBox" style="display: none;">
+          <span class="timer-icon">⏱️</span>
+          <span id="timerValue">30.0s</span>
+        </div>
+      </div>
+
+      <!-- Target Word Container -->
+      <div class="word-card" id="wordCard">
+        <div class="word-header-row">
+          <div class="word-prompt-badge" id="speedRatingBadge">READY TO TYPE</div>
+          <button id="speakWordBtn" class="speak-btn" title="Click to hear pronunciation ('Spell [word]')">
+            <span class="speak-pulse-icon" id="speakIcon">🔊</span>
+            <span id="speechPromptText">Spell this word</span>
+          </button>
+        </div>
+        <div class="target-word-display" id="targetWordDisplay">
+          <!-- Dynamically populated -->
+        </div>
+        <div class="word-definition" id="wordHint">Listen to the voice and type the given word above</div>
+      </div>
+
+      <!-- Input Area -->
+      <div class="input-wrapper">
+        <input 
+          type="text" 
+          id="typingInput" 
+          class="typing-input" 
+          placeholder="Start typing the word here..." 
+          autocomplete="off" 
+          autocorrect="off" 
+          autocapitalize="off" 
+          spellcheck="false"
+          autofocus
+        >
+        <button id="skipBtn" class="skip-btn" title="Skip to next word (Esc)">Skip (Esc)</button>
+        <button id="restartBtn" class="restart-btn" title="Reset test (Tab + Enter)">↺ Reset</button>
+      </div>
+
+      <!-- Interactive Visual Keyboard -->
+      <div class="visual-keyboard" id="visualKeyboard">
+        <div class="kb-row">
+          <button class="kb-key" data-key="q">Q</button>
+          <button class="kb-key" data-key="w">W</button>
+          <button class="kb-key" data-key="e">E</button>
+          <button class="kb-key" data-key="r">R</button>
+          <button class="kb-key" data-key="t">T</button>
+          <button class="kb-key" data-key="y">Y</button>
+          <button class="kb-key" data-key="u">U</button>
+          <button class="kb-key" data-key="i">I</button>
+          <button class="kb-key" data-key="o">O</button>
+          <button class="kb-key" data-key="p">P</button>
+          <button class="kb-key key-func" data-key="backspace">⌫ Del</button>
+        </div>
+        <div class="kb-row">
+          <button class="kb-key" data-key="a">A</button>
+          <button class="kb-key" data-key="s">S</button>
+          <button class="kb-key" data-key="d">D</button>
+          <button class="kb-key" data-key="f">F</button>
+          <button class="kb-key" data-key="g">G</button>
+          <button class="kb-key" data-key="h">H</button>
+          <button class="kb-key" data-key="j">J</button>
+          <button class="kb-key" data-key="k">K</button>
+          <button class="kb-key" data-key="l">L</button>
+          <button class="kb-key key-func key-enter" data-key="enter">↵ Enter</button>
+        </div>
+        <div class="kb-row">
+          <button class="kb-key" data-key="z">Z</button>
+          <button class="kb-key" data-key="x">X</button>
+          <button class="kb-key" data-key="c">C</button>
+          <button class="kb-key" data-key="v">V</button>
+          <button class="kb-key" data-key="b">B</button>
+          <button class="kb-key" data-key="n">N</button>
+          <button class="kb-key" data-key="m">M</button>
+        </div>
+        <div class="kb-row">
+          <button class="kb-key key-space" data-key=" ">␣ SPACEBAR</button>
+        </div>
+      </div>
+
+      <!-- Burst Feedback & Speed Alert -->
+      <div class="feedback-toast" id="feedbackToast">
+        <span class="feedback-icon" id="fbIcon">⚡</span>
+        <span class="feedback-msg" id="fbMsg">Speed ready</span>
+      </div>
+    </main>
+
+    <!-- Lower Section: History & Analytics -->
+    <section class="details-section">
+      <div class="history-card">
+        <div class="section-title-bar">
+          <h3>Recent Words & Burst WPS History</h3>
+          <button id="clearHistoryBtn" class="text-btn">Clear History</button>
+        </div>
+        <div class="history-table-container">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Word</th>
+                <th>Characters</th>
+                <th>Time (ms)</th>
+                <th>Speed (WPM)</th>
+                <th>Speed (WPS)</th>
+                <th>Speed Animal</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <tr class="empty-row">
+                <td colspan="7">No words completed yet. Start typing above!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Custom Words Modal / Drawer -->
+      <div class="custom-words-drawer" id="customDrawer" style="display: none;">
+        <div class="drawer-header">
+          <h3>Custom Practice Words</h3>
+          <button id="closeDrawerBtn" class="close-btn">&times;</button>
+        </div>
+        <p class="drawer-description">Enter words separated by commas, spaces, or new lines:</p>
+        <textarea id="customWordsInput" rows="4" placeholder="velocity, quantum, algorithm, lightning, reflex, cybernetic"></textarea>
+        <div class="drawer-actions">
+          <button id="saveCustomWordsBtn" class="primary-btn">Load Custom Words</button>
+          <button id="loadPresetWordsBtn" class="secondary-btn">Reset to Defaults</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Keyboard Shortcuts Legend -->
+    <footer class="app-footer">
+      <div class="shortcuts-legend">
+        <span><kbd>Space</kbd> / <kbd>Enter</kbd> submit</span>
+        <span><kbd>Ctrl</kbd> repeat voice</span>
+        <span><kbd>Esc</kbd> skip word</span>
+        <span><kbd>Tab</kbd>+<kbd>Enter</kbd> reset</span>
+      </div>
+      <div class="wps-info-note">
+        💡 <strong>40-60 WPM: Average</strong> | <strong>70-90 WPM: Fast</strong> | <strong>100-130 WPM: Pro (Cheetah)</strong> | <strong>150+ WPM: Falcon</strong>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
