@@ -120,7 +120,7 @@ DWPMT/
 <!-- ================================================================= -->
 - **Creator:** Dwij
 - **Project Name:** DWPMT (Dwij's WPM Typing)
-- **GitHub:** [@YOUR_GITHUB_USERNAME](https://github.com/YOUR_GITHUB_USERNAME)
+- **GitHub:** [@tupipopat-ship-it](https://github.com/YOUR_GITHUB_USERNAME)
 
 ---
 
